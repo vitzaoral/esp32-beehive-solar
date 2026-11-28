@@ -74,8 +74,18 @@ Monitor ukončíš Ctrl+C. Znovu ho pustíš: `pio device monitor -b 115200`.
 | Zamrznutí (čidlo G40) | Nic, jen sleduj 2 týdny. Kusy z roku 2025+ s klonem čidla GXHT40 („G40“) někdy s pvvx po minutách až hodinách zamrznou a přestanou vysílat, pomůže jen vyndat baterii (pvvx issues #769, #762). | Žádné hlášení „mlčí“ bez vypnuté brány. Kdyby zamrzl, nekupovat další Xiaomi, ale Shelly BLU H&T. |
 | Vypnutí na dálku | V Blynku nastav V58 = 0, pak zpět 5. | BLE se přestane poslouchat od dalšího probuzení. |
 
-## 5. Pak (zatím nedělat)
+## 5. Nahrání do desky u včel (hotovo 28. 11. 2026)
 
-- Nahrání do desky u včel přes Blynk.Air (`firmware.bin`), jen po schválení.
-- Po OTA má V59 jednou ukázat `OTA ceka` a další minutu `OTA ok`. To znamená, že bootloader umí návrat ke staré verzi.
-  Když `ceka` neuvidíš, deska u včel návrat neumí a chrání ji jen opatrnost.
+- Blynk.Air (Legacy), shipment 32204, firmware 3.1.0 jen na zařízení **Vcely baterky** (233337), ne na celou šablonu.
+  `settings.cpp` pro včely = `settings.vcely-baterky.cpp.bak` (token zařízení 233337); zkouška je stranou v `settings.zkouska.cpp`.
+- 14:35 V59 `OTA ceka`, 14:40 `OTA ok`: bootloader u včel návrat ke staré verzi umí, nový firmware je potvrzený.
+- Teploměr venku u úlů: RSSI −65 dBm (při přenášení −97 až −82 dBm), zatím vedený jako „Zkouska Xiaomi“.
+
+Zjištěno při nasazení (neopraveno):
+
+- **V58 se na desce projeví jen náhodně.** Při V58 = 1 se dál poslouchalo zhruba po 5 min (jen jednou dva cykly po sobě).
+  Stejně tak V3 (spánek, v Blynku 414 s) nemá vliv vůbec, V4 hlásí 60. Příčina neověřená: buď `Blynk.syncAll()`
+  tyto piny nevrací (v Blynk IoT o tom rozhoduje volba datastreamu „Sync with latest server value“), nebo odpověď
+  nestihne 3 s `Blynk.run()` v `sendDataToBlynk`. Oprava: po připojení `Blynk.syncVirtual(V3, V58)` a `Blynk.run()`,
+  dokud hodnoty nepřijdou (max ~2 s); teprve pak rozhodovat o spánku a periodě BLE.
+- Venkovní SHT31 (V22/V23) neposílá od 3. 11. 2025, s bránou to nesouvisí.
